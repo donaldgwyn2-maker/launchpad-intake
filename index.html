@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LaunchPad OS — Complete App Launch Blueprint</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#07050C;--card:#0E0C17;--card2:#130F1E;--border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.04);--gold:#C9991A;--fire:#E8431A;--white:#F2EFFA;--muted:#6B6580;--muted2:#9490A8;--green:#22C55E;--red:#EF4444;--yellow:#F59E0B;--blue:#3B82F6}
+body{background:var(--bg);color:var(--white);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+.hdr{position:sticky;top:0;z-index:100;background:rgba(7,5,12,0.95);backdrop-filter:blur(18px);border-bottom:1px solid var(--border);padding:11px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:19px;letter-spacing:2px;color:var(--gold)}
+.logo span{color:var(--fire)}
+.score-pill{display:flex;align-items:center;gap:7px;background:var(--card);border:1px solid rgba(201,153,26,0.22);border-radius:100px;padding:6px 13px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:glow 2s infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.5)}70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}}
+.snum{font-family:'Bebas Neue',sans-serif;font-size:19px;color:var(--gold);min-width:22px;text-align:center;transition:all .3s}
+.slbl{font-size:10px;color:var(--muted)}
+.step-nav{display:flex;align-items:center;overflow-x:auto;padding:11px 20px 0;max-width:900px;margin:0 auto;scrollbar-width:none}
+.step-nav::-webkit-scrollbar{display:none}
+.sn-btn{font-size:10px;font-weight:700;color:var(--muted);padding:5px 9px;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:all .2s;text-transform:uppercase;letter-spacing:.4px;flex-shrink:0}
+.sn-btn.active{color:var(--gold);border-bottom-color:var(--gold)}
+.sn-btn.done{color:var(--green);border-bottom-color:var(--green)}
+.sn-sep{width:16px;height:1px;background:var(--border);flex-shrink:0}
+.prog-wrap{padding:8px 20px 0;max-width:900px;margin:0 auto}
+.prog-track{height:3px;background:var(--card2);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--fire));border-radius:2px;transition:width .5s ease;width:14.28%}
+.main{max-width:900px;margin:0 auto;padding:20px 20px 80px}
+.step{display:none;animation:sIn .3s ease}
+.step.active{display:block}
+@keyframes sIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.step-badge{font-size:10px;font-weight:700;color:var(--muted2);text-transform:uppercase;letter-spacing:1px;margin-bottom:7px}
+.step-title{font-family:'Bebas Neue',sans-serif;font-size:27px;letter-spacing:1px;margin-bottom:4px}
+.step-sub{font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:20px;max-width:680px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}
+.opts{display:grid;gap:9px;margin-bottom:16px}
+.opt{background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:12px 10px;cursor:pointer;transition:all .2s;text-align:center}
+.opt:hover{border-color:rgba(201,153,26,.45);transform:translateY(-2px)}
+.opt.sel{border-color:var(--gold);background:rgba(201,153,26,.08)}
+.opt .ic{font-size:19px;margin-bottom:5px}
+.opt .nm{font-size:12px;font-weight:700;line-height:1.3}
+.opt .ds{font-size:10px;color:var(--muted);margin-top:2px;line-height:1.4}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:16px;margin-bottom:13px}
+.sc-t{font-size:11px;font-weight:800;color:var(--muted2);text-transform:uppercase;letter-spacing:.7px;margin-bottom:13px}
+.field{margin-bottom:13px}
+.lbl{display:block;font-size:11px;font-weight:700;color:#C0BAD4;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.req{color:var(--fire);margin-left:2px}
+.hint{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5}
+input[type=text],input[type=url],input[type=email],select,textarea{width:100%;background:var(--card2);border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:all .2s;-webkit-appearance:none}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,153,26,.1)}
+textarea{resize:vertical;min-height:85px}
+select option{background:var(--card2)}
+.chks{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:13px}
+.chk{display:flex;align-items:flex-start;gap:9px;background:var(--card);border:1.5px solid var(--border);border-radius:10px;padding:9px 10px;cursor:pointer;transition:all .2s;user-select:none}
+.chk:hover{border-color:rgba(201,153,26,.35)}
+.chk.on{border-color:var(--gold);background:rgba(201,153,26,.05)}
+.chk input{display:none}
+.cb{width:16px;height:16px;border:2px solid var(--muted);border-radius:4px;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.chk.on .cb{background:var(--gold);border-color:var(--gold)}
+.chk.on .cb::after{content:'✓';font-size:9px;color:var(--bg);font-weight:900}
+.ct{font-size:12px;font-weight:600;line-height:1.3}
+.cs{font-size:10px;color:var(--muted);margin-top:2px;line-height:1.3}
+.alert{padding:11px 13px;border-radius:10px;font-size:12px;line-height:1.6;margin-bottom:11px;display:none}
+.alert.show{display:block}
+.a-warn{background:rgba(245,158,11,.08);border:1.5px solid rgba(245,158,11,.3);color:#FCD34D}
+.a-info{background:rgba(59,130,246,.07);border:1px solid rgba(59,130,246,.22);color:#93C5FD}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:22px;gap:12px;padding-top:14px;border-top:1px solid var(--border2)}
+.btn-back{background:var(--card);border:1.5px solid var(--border);color:var(--muted);border-radius:10px;padding:10px 18px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-back:hover{color:var(--white);border-color:var(--muted)}
+.btn-next{background:linear-gradient(135deg,var(--gold),var(--fire));border:none;color:var(--bg);border-radius:10px;padding:10px 24px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:800;cursor:pointer;transition:all .2s;margin-left:auto}
+.btn-next:hover{opacity:.9;transform:translateY(-1px)}
+.btn-next:disabled{opacity:.3;cursor:not-allowed;transform:none}
+.btn-submit{background:linear-gradient(135deg,var(--gold),var(--fire));border:none;color:var(--bg);border-radius:12px;padding:14px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:800;cursor:pointer;transition:all .2s;width:100%;margin-top:14px}
+.btn-submit:disabled{opacity:.3;cursor:not-allowed}
+.cc{font-size:10px;color:var(--muted);text-align:right;margin-top:3px}
+.us{font-size:11px;margin-top:4px;min-height:13px}
+.us-ok{color:var(--green)}.us-err{color:var(--red)}
+.loading{display:none;position:fixed;inset:0;background:rgba(7,5,12,.95);z-index:999;align-items:center;justify-content:center;flex-direction:column;gap:13px}
+.loading.on{display:flex}
+.spin{width:35px;height:35px;border:3px solid var(--card2);border-top-color:var(--gold);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.loading-t{font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--gold);letter-spacing:2px}
+.results{display:none}
+.results.on{display:block;animation:sIn .4s ease}
+.rh{text-align:center;padding:24px 0 18px}
+.rs{font-family:'Bebas Neue',sans-serif;font-size:88px;line-height:1;color:var(--gold);margin-bottom:5px}
+.rl{font-size:13px;color:var(--muted);margin-bottom:16px}
+.rg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.rc{background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:14px;text-align:center}
+.rn{font-family:'Bebas Neue',sans-serif;font-size:38px;line-height:1;margin-bottom:3px}
+.rlbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px}
+.rc.apple .rn{color:#60A5FA}.rc.google .rn{color:var(--green)}
+.shield{margin-bottom:16px}
+.shield-t{font-size:12px;font-weight:800;margin-bottom:8px}
+.risk{padding:9px 11px;border-radius:9px;font-size:12px;line-height:1.6;margin-bottom:6px}
+.risk.hi{background:rgba(239,68,68,.09);border-left:3px solid var(--red);color:#FCA5A5}
+.risk.md{background:rgba(245,158,11,.09);border-left:3px solid var(--yellow);color:#FDE68A}
+.risk.lo{background:rgba(34,197,94,.09);border-left:3px solid var(--green);color:#86EFAC}
+.divider{height:1px;background:var(--border);margin:16px 0}
+.unlock{background:linear-gradient(135deg,rgba(201,153,26,.09),rgba(232,67,26,.09));border:1.5px solid rgba(201,153,26,.26);border-radius:14px;padding:17px;margin-bottom:14px}
+.unlock-t{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;margin-bottom:4px}
+.unlock-s{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:12px}
+.btn-ul{display:block;width:100%;background:linear-gradient(135deg,var(--gold),var(--fire));color:var(--bg);text-align:center;padding:12px;border-radius:10px;font-weight:800;font-size:14px;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:opacity .2s}
+.btn-ul:hover{opacity:.9}
+.btn-ul.gray{background:var(--card2);color:var(--white);border:1.5px solid var(--border)}
+.cl-preview{background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:15px;margin-bottom:13px}
+.cl-t{font-size:12px;font-weight:800;margin-bottom:9px}
+.cl-i{display:flex;align-items:flex-start;gap:7px;padding:7px 0;border-bottom:1px solid var(--border2);font-size:12px;color:var(--muted)}
+.cl-i:last-child{border-bottom:none}
+.cl-n{font-family:'Bebas Neue',sans-serif;font-size:14px;color:var(--gold);width:15px;flex-shrink:0}
+.email-box{background:rgba(201,153,26,.05);border:1.5px solid rgba(201,153,26,.18);border-radius:12px;padding:14px;margin-top:15px}
+.eb-t{font-size:11px;font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:.7px;margin-bottom:2px}
+.eb-s{font-size:11px;color:var(--muted);margin-bottom:8px}
+@media(max-width:620px){.g2,.g3,.g4{grid-template-columns:1fr 1fr}.chks{grid-template-columns:1fr}.opts.g4{grid-template-columns:1fr 1fr 1fr}}
+</style>
+</head>
+<body>
+
+<div class="loading" id="loading"><div class="spin"></div><div class="loading-t">Generating Your LaunchScore...</div></div>
+
+<div class="hdr">
+  <div class="logo">LAUNCH<span>PAD</span> OS <span style="font-family:'DM Sans';font-size:10px;color:var(--muted);font-weight:600;letter-spacing:0"> v8.0</span></div>
+  <div class="score-pill"><div class="dot"></div><div class="snum" id="snum">0</div><div class="slbl">/100</div></div>
+</div>
+
+<div class="step-nav" id="stepNav">
+  <div class="sn-btn active" id="sn1" onclick="goTo(1)">1. Role</div><div class="sn-sep"></div>
+  <div class="sn-btn" id="sn2" onclick="goTo(2)">2. App</div><div class="sn-sep"></div>
+  <div class="sn-btn" id="sn3" onclick="goTo(3)">3. Technical</div><div class="sn-sep"></div>
+  <div class="sn-btn" id="sn4" onclick="goTo(4)">4. Monetization</div><div class="sn-sep"></div>
+  <div class="sn-btn" id="sn5" onclick="goTo(5)">5. Compliance</div><div class="sn-sep"></div>
+  <div class="sn-btn" id="sn6" onclick="goTo(6)">6. Privacy</div><div class="sn-sep"></div>
+  <div class="sn-btn" id="sn7" onclick="goTo(7)">7. ASO & Assets</div>
+</div>
+
+<div class="prog-wrap"><div class="prog-track"><div class="prog-fill" id="pf"></div></div></div>
+
+<div class="main">
+
+<!-- STEP 1 -->
+<div class="step active" id="step1">
+  <div class="step-badge">Step 1 of 7 · Role & Goals</div>
+  <div class="step-title">Who Are You & What Are You Building?</div>
+  <div class="step-sub">This shapes how aggressive your blueprint will be — whether you're validating, shipping, or scaling. Every answer affects your launch map.</div>
+  <div class="field"><div class="lbl">Your Role<span class="req">*</span></div>
+    <div class="opts g3" id="roleGrid">
+      <div class="opt" data-v="founder" onclick="pick('role',this)"><div class="ic">👑</div><div class="nm">Founder / CEO</div><div class="ds">Business strategy & launch decisions</div></div>
+      <div class="opt" data-v="cto" onclick="pick('role',this)"><div class="ic">💻</div><div class="nm">CTO / Tech Lead</div><div class="ds">Architecture & release readiness</div></div>
+      <div class="opt" data-v="product" onclick="pick('role',this)"><div class="ic">📦</div><div class="nm">Product Owner</div><div class="ds">Roadmap & product-market fit</div></div>
+      <div class="opt" data-v="agency" onclick="pick('role',this)"><div class="ic">🏢</div><div class="nm">Agency / Studio</div><div class="ds">Multi-client launch workflows</div></div>
+      <div class="opt" data-v="developer" onclick="pick('role',this)"><div class="ic">🔧</div><div class="nm">Developer</div><div class="ds">Building & store prep</div></div>
+      <div class="opt" data-v="investor" onclick="pick('role',this)"><div class="ic">💰</div><div class="nm">Investor</div><div class="ds">Evaluating opportunity</div></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="field"><label class="lbl">Apps launched before?</label><select id="experience" onchange="sc()"><option value="">Select</option><option value="0">0 — First timer</option><option value="1-2">1–2</option><option value="3-5">3–5</option><option value="6+">6+ Expert</option></select></div>
+    <div class="field"><label class="lbl">Launch timeline<span class="req">*</span></label><select id="timeline" onchange="sc();v(1)"><option value="">Select timeline</option><option value="asap">ASAP — Within 2 weeks</option><option value="1month">1–2 months</option><option value="3months">3–4 months</option><option value="6months">5–6 months</option><option value="planning">Just planning / Validating</option></select></div>
+  </div>
+  <div class="g2">
+    <div class="field"><label class="lbl">Budget range</label><select id="budget" onchange="sc()"><option value="">Select budget</option><option value="0-5k">$0–$5,000 Bootstrapping</option><option value="5k-25k">$5,000–$25,000</option><option value="25k-100k">$25,000–$100,000</option><option value="100k+">$100,000+</option></select></div>
+    <div class="field"><label class="lbl">Primary launch goal</label><select id="goal" onchange="sc()"><option value="">Select goal</option><option value="validate">Validate before building more</option><option value="ship">Ship fast with fewer mistakes</option><option value="approved">Pass App Store / Google review</option><option value="client">Turn into client deliverable</option><option value="scale">Build repeatable launch operations</option></select></div>
+  </div>
+  <div class="field"><div class="lbl">Launch flags</div>
+    <div class="chks">
+      <div class="chk" onclick="tog(this,'hasLanding')"><input type="checkbox" id="hasLanding"><div class="cb"></div><div><div class="ct">We have a landing page</div><div class="cs">Improves launch readiness score</div></div></div>
+      <div class="chk" onclick="tog(this,'hasAudience')"><input type="checkbox" id="hasAudience"><div class="cb"></div><div><div class="ct">We have a waitlist / audience</div><div class="cs">Improves market-readiness score</div></div></div>
+      <div class="chk" onclick="tog(this,'needsExports')"><input type="checkbox" id="needsExports"><div class="cb"></div><div><div class="ct">Need client-facing exports</div><div class="cs">For agencies and studios</div></div></div>
+      <div class="chk" onclick="tog(this,'needsGuidance')"><input type="checkbox" id="needsGuidance"><div class="cb"></div><div><div class="ct">May need hands-on guidance</div><div class="cs">Triggers concierge next-steps</div></div></div>
+    </div>
+  </div>
+  <div class="nav"><div style="font-size:11px;color:var(--muted)">Role shapes blueprint depth and commercial path.</div><button class="btn-next" id="n1" onclick="goTo(2)" disabled>Continue →</button></div>
+</div>
+
+<!-- STEP 2 -->
+<div class="step" id="step2">
+  <div class="step-badge">Step 2 of 7 · App Identity</div>
+  <div class="step-title">Tell Us About Your App</div>
+  <div class="step-sub">This builds your submission profile. The more accurate this is, the stronger your LaunchScore, ASO kit, and store checklist become.</div>
+  <div class="g2">
+    <div class="field"><label class="lbl">App Name<span class="req">*</span></label><input type="text" id="appName" placeholder="e.g. Royal Flush OS" maxlength="30" oninput="sc();v(2);document.getElementById('nc').textContent=this.value.length"><div class="cc"><span id="nc">0</span>/30 — keep under 30 for App Store</div></div>
+    <div class="field"><label class="lbl">App Tagline</label><input type="text" id="tagline" placeholder="One-line value proposition" maxlength="100" oninput="sc()"></div>
+  </div>
+  <div class="g2">
+    <div class="field"><label class="lbl">Web App URL<span class="req">*</span></label><input type="url" id="appUrl" placeholder="https://yourapp.com" oninput="sc();v(2)" onblur="chkUrl()"><div class="us" id="urlSt"></div></div>
+    <div class="field"><label class="lbl">Category<span class="req">*</span></label><select id="category" onchange="sc();v(2)"><option value="">Select category</option><option>Business</option><option>Productivity</option><option>Social Networking</option><option>Entertainment</option><option>Health & Fitness</option><option>Education</option><option>Finance</option><option>Games</option><option>Lifestyle</option><option>Food & Drink</option><option>Shopping</option><option>Medical</option><option>Travel</option><option>Utilities</option><option>Photo & Video</option><option>News</option></select></div>
+  </div>
+  <div class="field"><label class="lbl">App Description<span class="req">*</span></label><textarea id="description" placeholder="What does your app do? Who is it for? What problem does it solve? What makes it different?" oninput="sc();v(2);document.getElementById('dc').textContent=this.value.length"></textarea><div class="cc"><span id="dc">0</span> chars — 100+ strongly recommended</div></div>
+  <div class="g2">
+    <div class="field"><label class="lbl">Target Audience</label><input type="text" id="audience" placeholder="e.g. founders, restaurants, creators" oninput="sc()"></div>
+    <div class="field"><label class="lbl">Primary Competitors</label><input type="text" id="competitors" placeholder="e.g. Notion, Calendly, Stripe" oninput="sc()"></div>
+  </div>
+  <div class="nav"><button class="btn-back" onclick="goTo(1)">← Back</button><button class="btn-next" id="n2" onclick="goTo(3)" disabled>Continue →</button></div>
+</div>
+
+<!-- STEP 3 -->
+<div class="step" id="step3">
+  <div class="step-badge">Step 3 of 7 · Technical Details</div>
+  <div class="step-title">How Did You Build It?</div>
+  <div class="step-sub">Your builder and tech stack determine your wrapper config, compliance requirements, and the exact store submission path your kit will follow.</div>
+  <div class="field"><div class="lbl">Builder / Platform<span class="req">*</span></div>
+    <div class="opts g4" id="builderGrid">
+      <div class="opt" data-v="lovable" onclick="pick('builder',this);bNote('lovable')"><div class="ic">✨</div><div class="nm">Lovable</div></div>
+      <div class="opt" data-v="bubble" onclick="pick('builder',this);bNote('bubble')"><div class="ic">🎈</div><div class="nm">Bubble</div></div>
+      <div class="opt" data-v="flutterflow" onclick="pick('builder',this);bNote('flutterflow')"><div class="ic">🎯</div><div class="nm">FlutterFlow</div></div>
+      <div class="opt" data-v="adalo" onclick="pick('builder',this);bNote('adalo')"><div class="ic">📱</div><div class="nm">Adalo</div></div>
+      <div class="opt" data-v="glide" onclick="pick('builder',this);bNote('glide')"><div class="ic">⚡</div><div class="nm">Glide</div></div>
+      <div class="opt" data-v="webflow" onclick="pick('builder',this);bNote('webflow')"><div class="ic">🌐</div><div class="nm">Webflow</div></div>
+      <div class="opt" data-v="framer" onclick="pick('builder',this);bNote('framer')"><div class="ic">🎨</div><div class="nm">Framer</div></div>
+      <div class="opt" data-v="wordpress" onclick="pick('builder',this);bNote('wordpress')"><div class="ic">📰</div><div class="nm">WordPress</div></div>
+      <div class="opt" data-v="wix" onclick="pick('builder',this);bNote('wix')"><div class="ic">🔷</div><div class="nm">Wix</div></div>
+      <div class="opt" data-v="softr" onclick="pick('builder',this);bNote('softr')"><div class="ic">🟣</div><div class="nm">Softr</div></div>
+      <div class="opt" data-v="react" onclick="pick('builder',this);bNote('react')"><div class="ic">⚛️</div><div class="nm">React / Next.js</div></div>
+      <div class="opt" data-v="vue" onclick="pick('builder',this);bNote('vue')"><div class="ic">💚</div><div class="nm">Vue / Nuxt</div></div>
+      <div class="opt" data-v="replit" onclick="pick('builder',this);bNote('replit')"><div class="ic">🔄</div><div class="nm">Replit / Bolt</div></div>
+      <div class="opt" data-v="cursor" onclick="pick('builder',this);bNote('cursor')"><div class="ic">🤖</div><div class="nm">Cursor / AI Built</div></div>
+      <div class="opt" data-v="flutter" onclick="pick('builder',this);bNote('flutter')"><div class="ic">🦋</div><div class="nm">Flutter</div></div>
+      <div class="opt" data-v="custom" onclick="pick('builder',this);bNote('custom')"><div class="ic">🔧</div><div class="nm">Custom Code</div></div>
+    </div>
+  </div>
+  <div class="alert a-info" id="bNoteEl"></div>
+  <div class="field"><div class="lbl">Where are you publishing?<span class="req">*</span></div>
+    <div class="opts g3" id="deployGrid">
+      <div class="opt" data-v="app_store" onclick="pick('deploy',this)"><div class="ic">🍎</div><div class="nm">Apple App Store</div><div class="ds">iOS / iPadOS</div></div>
+      <div class="opt" data-v="google_play" onclick="pick('deploy',this)"><div class="ic">🤖</div><div class="nm">Google Play</div><div class="ds">Android</div></div>
+      <div class="opt" data-v="both_stores" onclick="pick('deploy',this)"><div class="ic">📱</div><div class="nm">Both Stores</div><div class="ds">iOS + Android</div></div>
+      <div class="opt" data-v="pwa" onclick="pick('deploy',this)"><div class="ic">🌐</div><div class="nm">PWA Only</div><div class="ds">Web installable</div></div>
+      <div class="opt" data-v="web_only" onclick="pick('deploy',this)"><div class="ic">💻</div><div class="nm">Web Only</div><div class="ds">No app stores</div></div>
+      <div class="opt" data-v="hub_only" onclick="pick('deploy',this)"><div class="ic">🚀</div><div class="nm">LaunchPad Hub</div><div class="ds">Skip stores entirely</div></div>
+    </div>
+  </div>
+  <div class="field"><div class="lbl">Key Features — select all that apply</div>
+    <div class="chks">
+      <div class="chk" onclick="togF(this,'profiles')"><input type="checkbox" id="f_profiles"><div class="cb"></div><div class="ct">User Profiles / Auth</div></div>
+      <div class="chk" onclick="togF(this,'messaging')"><input type="checkbox" id="f_messaging"><div class="cb"></div><div class="ct">Messaging / Chat</div></div>
+      <div class="chk" onclick="togF(this,'payments')"><input type="checkbox" id="f_payments"><div class="cb"></div><div class="ct">Payments / Commerce</div></div>
+      <div class="chk" onclick="togF(this,'notifications')"><input type="checkbox" id="f_notifications"><div class="cb"></div><div class="ct">Push Notifications</div></div>
+      <div class="chk" onclick="togF(this,'location')"><input type="checkbox" id="f_location"><div class="cb"></div><div class="ct">Location Services</div></div>
+      <div class="chk" onclick="togF(this,'camera')"><input type="checkbox" id="f_camera"><div class="cb"></div><div class="ct">Camera / Photos</div></div>
+      <div class="chk" onclick="togF(this,'analytics')"><input type="checkbox" id="f_analytics"><div class="cb"></div><div class="ct">Analytics / Tracking</div></div>
+      <div class="chk" onclick="togF(this,'social_login')"><input type="checkbox" id="f_social"><div class="cb"></div><div class="ct">Social Login</div></div>
+      <div class="chk" onclick="togF(this,'uploads')"><input type="checkbox" id="f_uploads"><div class="cb"></div><div class="ct">File / Media Uploads</div></div>
+      <div class="chk" onclick="togF(this,'search')"><input type="checkbox" id="f_search"><div class="cb"></div><div class="ct">Search / Filters</div></div>
+      <div class="chk" onclick="togF(this,'bookings')"><input type="checkbox" id="f_bookings"><div class="cb"></div><div class="ct">Bookings / Scheduling</div></div>
+      <div class="chk" onclick="togF(this,'ai')"><input type="checkbox" id="f_ai"><div class="cb"></div><div class="ct">AI Features</div></div>
+      <div class="chk" onclick="togF(this,'ugc')"><input type="checkbox" id="f_ugc"><div class="cb"></div><div class="ct">User Generated Content</div></div>
+      <div class="chk" onclick="togF(this,'video')"><input type="checkbox" id="f_video"><div class="cb"></div><div class="ct">Video / Streaming</div></div>
+    </div>
+  </div>
+  <div class="field"><label class="lbl">Unfinished features?</label><select id="unfinished" onchange="document.getElementById('uBox').style.display=this.value==='yes'?'block':'none'"><option value="no">No — everything is complete and tested</option><option value="yes">Yes — some features are still unfinished</option></select><div id="uBox" style="display:none;margin-top:9px"><textarea id="unfinishedList" placeholder="List unfinished features — your kit advises on hiding them before submission"></textarea></div></div>
+  <div class="nav"><button class="btn-back" onclick="goTo(2)">← Back</button><button class="btn-next" id="n3" onclick="goTo(4)" disabled>Continue →</button></div>
+</div>
+
+<!-- STEP 4 -->
+<div class="step" id="step4">
+  <div class="step-badge">Step 4 of 7 · Monetization</div>
+  <div class="step-title">How Will You Make Money?</div>
+  <div class="step-sub">This determines your compliance requirements, IAP warnings, pricing strategy, and growth ARR projection in the full kit.</div>
+  <div class="field"><div class="lbl">Monetization Model<span class="req">*</span></div>
+    <div class="opts g3" id="monGrid">
+      <div class="opt" data-v="free" onclick="pick('mon',this);monCheck()"><div class="ic">🆓</div><div class="nm">Free</div><div class="ds">Grow users first</div></div>
+      <div class="opt" data-v="ads" onclick="pick('mon',this);monCheck()"><div class="ic">📢</div><div class="nm">Ad-Supported</div><div class="ds">Free with ads</div></div>
+      <div class="opt" data-v="freemium" onclick="pick('mon',this);monCheck()"><div class="ic">💎</div><div class="nm">Freemium</div><div class="ds">Free + paid upgrades</div></div>
+      <div class="opt" data-v="subscription" onclick="pick('mon',this);monCheck()"><div class="ic">🔄</div><div class="nm">Subscription</div><div class="ds">Recurring revenue</div></div>
+      <div class="opt" data-v="paid" onclick="pick('mon',this);monCheck()"><div class="ic">💳</div><div class="nm">Paid App</div><div class="ds">One-time purchase</div></div>
+      <div class="opt" data-v="hybrid" onclick="pick('mon',this);monCheck()"><div class="ic">🔀</div><div class="nm">Hybrid</div><div class="ds">Multiple streams</div></div>
+    </div>
+  </div>
+  <div class="alert a-warn" id="iapWarn">⚠️ <strong>Apple IAP Required:</strong> Subscription and paid apps on iOS must use Apple's In-App Purchase. Stripe alone causes App Store rejection. Your Pro Blueprint includes complete IAP guidance.</div>
+  <div class="g2">
+    <div class="field"><label class="lbl">Payment Processor</label><select id="payProcessor" onchange="sc()"><option value="">Select</option><option value="stripe">Stripe</option><option value="apple_iap">Apple IAP</option><option value="google_iap">Google IAP</option><option value="both_iap">Apple + Google IAP</option><option value="paypal">PayPal</option><option value="none">None / Free</option></select></div>
+    <div class="field"><label class="lbl">Pricing</label><input type="text" id="pricing" placeholder="e.g. $9.99/month, $49 one-time" oninput="sc()"></div>
+  </div>
+  <div class="chks">
+    <div class="chk" onclick="tog(this,'sellsDigital')"><input type="checkbox" id="sellsDigital"><div class="cb"></div><div><div class="ct">Sells digital goods / content</div><div class="cs">Requires Apple IAP on iOS</div></div></div>
+    <div class="chk" onclick="tog(this,'sellsPhysical')"><input type="checkbox" id="sellsPhysical"><div class="cb"></div><div><div class="ct">Sells physical products</div><div class="cs">Can use Stripe on iOS</div></div></div>
+  </div>
+  <div class="nav"><button class="btn-back" onclick="goTo(3)">← Back</button><button class="btn-next" id="n4" onclick="goTo(5)" disabled>Continue →</button></div>
+</div>
+
+<!-- STEP 5 -->
+<div class="step" id="step5">
+  <div class="step-badge">Step 5 of 7 · Compliance</div>
+  <div class="step-title">Store Compliance Requirements</div>
+  <div class="step-sub">Missing any of these is the #1 reason apps get rejected. Apple and Google check these fields first. Your kit fixes every gap it finds.</div>
+  <div class="sc"><div class="sc-t">Store Metadata</div>
+    <div class="g2">
+      <div class="field"><label class="lbl">Privacy Policy URL<span class="req">*</span></label><input type="url" id="privacyUrl" placeholder="https://yourapp.com/privacy" oninput="sc()"><div class="hint">Required by Apple and Google — no exceptions</div></div>
+      <div class="field"><label class="lbl">Support Email<span class="req">*</span></label><input type="email" id="supportEmail" placeholder="support@yourapp.com" oninput="sc()"><div class="hint">Displayed on your store listing</div></div>
+    </div>
+    <div class="g2">
+      <div class="field"><label class="lbl">Support URL</label><input type="url" id="supportUrl" placeholder="https://yourapp.com/support"></div>
+      <div class="field"><label class="lbl">Marketing URL</label><input type="url" id="marketingUrl" placeholder="https://yourapp.com"></div>
+    </div>
+  </div>
+  <div class="sc"><div class="sc-t">Login & Test Access</div>
+    <div class="chk" style="margin-bottom:10px" onclick="tog(this,'loginReq');document.getElementById('credBox').style.display=document.getElementById('loginReq').checked?'block':'none'"><input type="checkbox" id="loginReq"><div class="cb"></div><div><div class="ct">App requires login to use</div><div class="cs">Reviewers need test credentials to access your app</div></div></div>
+    <div id="credBox" style="display:none">
+      <div class="g2"><div class="field"><label class="lbl">Test Email</label><input type="text" id="testEmail" placeholder="reviewer@yourapp.com"></div><div class="field"><label class="lbl">Test Password</label><input type="text" id="testPass" placeholder="TestPass123!"></div></div>
+      <div class="field"><label class="lbl">Access Notes</label><textarea id="testNotes" style="min-height:55px" placeholder="Special steps for reviewers to access all features?"></textarea></div>
+    </div>
+  </div>
+  <div class="sc"><div class="sc-t">Content Flags</div>
+    <div class="chks">
+      <div class="chk" onclick="tog(this,'contentUGC')"><input type="checkbox" id="contentUGC"><div class="cb"></div><div><div class="ct">User-generated content</div><div class="cs">Requires report/block tools</div></div></div>
+      <div class="chk" onclick="tog(this,'kidsTarget')"><input type="checkbox" id="kidsTarget"><div class="cb"></div><div><div class="ct">Targets children under 13</div><div class="cs">Kids category has strict restrictions</div></div></div>
+      <div class="chk" onclick="tog(this,'contentAnonymous')"><input type="checkbox" id="contentAnonymous"><div class="cb"></div><div><div class="ct">Anonymous messaging / chat</div><div class="cs">Apple scrutinizes anonymous chat</div></div></div>
+      <div class="chk" onclick="tog(this,'contentMature')"><input type="checkbox" id="contentMature"><div class="cb"></div><div><div class="ct">Mature / 17+ content</div><div class="cs">Requires age rating declaration</div></div></div>
+    </div>
+  </div>
+  <div class="nav"><button class="btn-back" onclick="goTo(4)">← Back</button><button class="btn-next" id="n5" onclick="goTo(6)">Continue →</button></div>
+</div>
+
+<!-- STEP 6 -->
+<div class="step" id="step6">
+  <div class="step-badge">Step 6 of 7 · Privacy & Data</div>
+  <div class="step-title">What Data Does Your App Collect?</div>
+  <div class="step-sub">Apple requires a Privacy Nutrition Label. Google requires a Data Safety section. Your Pro Blueprint generates both automatically from your answers.</div>
+  <div class="sc"><div class="sc-t">Data You Collect — select all that apply</div>
+    <div class="chks">
+      <div class="chk" onclick="tog(this,'dataEmail')"><input type="checkbox" id="dataEmail"><div class="cb"></div><div class="ct">Email addresses</div></div>
+      <div class="chk" onclick="tog(this,'dataName')"><input type="checkbox" id="dataName"><div class="cb"></div><div class="ct">Name / identity info</div></div>
+      <div class="chk" onclick="tog(this,'dataPhone')"><input type="checkbox" id="dataPhone"><div class="cb"></div><div class="ct">Phone numbers</div></div>
+      <div class="chk" onclick="tog(this,'dataLocation')"><input type="checkbox" id="dataLocation"><div class="cb"></div><div class="ct">Precise location</div></div>
+      <div class="chk" onclick="tog(this,'dataPayment')"><input type="checkbox" id="dataPayment"><div class="cb"></div><div class="ct">Payment / financial info</div></div>
+      <div class="chk" onclick="tog(this,'dataHealth')"><input type="checkbox" id="dataHealth"><div class="cb"></div><div class="ct">Health / fitness data</div></div>
+      <div class="chk" onclick="tog(this,'dataUsage')"><input type="checkbox" id="dataUsage"><div class="cb"></div><div class="ct">App usage / analytics</div></div>
+      <div class="chk" onclick="tog(this,'dataCrash')"><input type="checkbox" id="dataCrash"><div class="cb"></div><div class="ct">Crash / diagnostics</div></div>
+      <div class="chk" onclick="tog(this,'dataPhotos')"><input type="checkbox" id="dataPhotos"><div class="cb"></div><div class="ct">Photos / videos</div></div>
+      <div class="chk" onclick="tog(this,'dataContacts')"><input type="checkbox" id="dataContacts"><div class="cb"></div><div class="ct">Contacts / address book</div></div>
+    </div>
+  </div>
+  <div class="sc"><div class="sc-t">Third-Party SDKs / Services</div>
+    <div class="chks">
+      <div class="chk" onclick="tog(this,'sdkFirebase')"><input type="checkbox" id="sdkFirebase"><div class="cb"></div><div class="ct">Firebase / Google Analytics</div></div>
+      <div class="chk" onclick="tog(this,'sdkFacebook')"><input type="checkbox" id="sdkFacebook"><div class="cb"></div><div class="ct">Facebook SDK / Meta Pixel</div></div>
+      <div class="chk" onclick="tog(this,'sdkMixpanel')"><input type="checkbox" id="sdkMixpanel"><div class="cb"></div><div class="ct">Mixpanel / Amplitude / Segment</div></div>
+      <div class="chk" onclick="tog(this,'sdkIntercom')"><input type="checkbox" id="sdkIntercom"><div class="cb"></div><div class="ct">Intercom / Customer.io</div></div>
+      <div class="chk" onclick="tog(this,'sdkSentry')"><input type="checkbox" id="sdkSentry"><div class="cb"></div><div class="ct">Sentry / Crashlytics</div></div>
+      <div class="chk" onclick="tog(this,'sdkOpenAI')"><input type="checkbox" id="sdkOpenAI"><div class="cb"></div><div class="ct">OpenAI / Anthropic / AI APIs</div></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="field"><label class="lbl">Data Retention Policy</label><select id="dataRetention" onchange="sc()"><option value="">Select</option><option value="account">Until account deletion</option><option value="30days">30 days after deletion</option><option value="90days">90 days</option><option value="1year">1 year</option><option value="indefinite">Indefinitely</option></select></div>
+    <div class="field"><label class="lbl">GDPR / CCPA Compliance</label><select id="gdpr" onchange="sc()"><option value="">Select</option><option value="yes">Yes — fully compliant</option><option value="partial">Partial — working on it</option><option value="no">No — need guidance</option><option value="na">Not applicable</option></select></div>
+  </div>
+  <div class="nav"><button class="btn-back" onclick="goTo(5)">← Back</button><button class="btn-next" id="n6" onclick="goTo(7)">Continue →</button></div>
+</div>
+
+<!-- STEP 7 -->
+<div class="step" id="step7">
+  <div class="step-badge">Step 7 of 7 · ASO & Assets</div>
+  <div class="step-title">Store Optimization & Launch Assets</div>
+  <div class="step-sub">The final step. This drives your ASO keyword kit, screenshot storyboard, and launch plan. Your Pro Blueprint generates everything from these answers.</div>
+  <div class="sc"><div class="sc-t">ASO Keywords & Positioning</div>
+    <div class="field"><label class="lbl">Keywords you want to rank for</label><input type="text" id="keywords" placeholder="e.g. invoice app, small business tools, freelance billing" oninput="sc()"><div class="hint">Separate with commas — your kit expands these into a full keyword strategy</div></div>
+    <div class="g2">
+      <div class="field"><label class="lbl">Top competitor apps</label><input type="text" id="compApps" placeholder="e.g. FreshBooks, Wave, QuickBooks" oninput="sc()"></div>
+      <div class="field"><label class="lbl">Unique selling point</label><input type="text" id="usp" placeholder="e.g. The only invoice app built for creators" oninput="sc()"></div>
+    </div>
+  </div>
+  <div class="sc"><div class="sc-t">Visual Assets Status</div>
+    <div class="chks">
+      <div class="chk" onclick="tog(this,'hasIcon')"><input type="checkbox" id="hasIcon"><div class="cb"></div><div><div class="ct">App icon ready (1024×1024)</div><div class="cs">Required for all stores</div></div></div>
+      <div class="chk" onclick="tog(this,'hasScreenshots')"><input type="checkbox" id="hasScreenshots"><div class="cb"></div><div><div class="ct">Screenshots ready</div><div class="cs">Minimum 3 per device size</div></div></div>
+      <div class="chk" onclick="tog(this,'hasFeatureGraphic')"><input type="checkbox" id="hasFeatureGraphic"><div class="cb"></div><div><div class="ct">Feature graphic ready</div><div class="cs">1024×500 for Google Play</div></div></div>
+      <div class="chk" onclick="tog(this,'hasPreviewVideo')"><input type="checkbox" id="hasPreviewVideo"><div class="cb"></div><div><div class="ct">Preview video ready</div><div class="cs">Up to 30 seconds, boosts conversion</div></div></div>
+    </div>
+    <div class="field"><label class="lbl">Screenshot style preference</label><select id="screenshotStyle" onchange="sc()"><option value="">Select preference</option><option value="device">On-device mockups</option><option value="lifestyle">Lifestyle / in-use photos</option><option value="text_focus">Feature callout text focus</option><option value="clean">Clean minimal screenshots</option><option value="need_help">I need help creating them</option></select></div>
+  </div>
+  <div class="sc"><div class="sc-t">Launch Readiness</div>
+    <div class="g2">
+      <div class="field"><label class="lbl">Tested with real users?</label><select id="betaTested" onchange="sc()"><option value="">Select</option><option value="yes_extensive">Yes — extensive beta</option><option value="yes_limited">Yes — limited testing</option><option value="no">No — going straight to launch</option></select></div>
+      <div class="field"><label class="lbl">Launch marketing plan?</label><select id="marketingPlan" onchange="sc()"><option value="">Select</option><option value="yes">Yes — plan is ready</option><option value="partial">Partial plan</option><option value="no">No — need guidance</option></select></div>
+    </div>
+  </div>
+  <div class="email-box">
+    <div class="eb-t">📧 Where to send your LaunchScore</div>
+    <div class="eb-s">Your score, rejection warnings, checklist preview, and kit access will be sent instantly.</div>
+    <input type="email" id="userEmail" placeholder="your@email.com" oninput="sc();v(7)">
+  </div>
+  <button class="btn-submit" id="submitBtn" onclick="submitForm()" disabled>🚀 Generate My Complete LaunchScore</button>
+  <div class="nav" style="margin-top:8px"><button class="btn-back" onclick="goTo(6)">← Back</button><div style="font-size:11px;color:var(--muted)">Data saved securely. Never shared.</div></div>
+</div>
+
+<!-- RESULTS -->
+<div class="results" id="results">
+  <div class="rh"><div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px">Your LaunchScore</div><div class="rs" id="rScore">0</div><div class="rl" id="rReadiness">Calculating...</div></div>
+  <div class="rg"><div class="rc apple"><div class="rn" id="rApple">0</div><div class="rlbl">Apple Score</div></div><div class="rc google"><div class="rn" id="rGoogle">0</div><div class="rlbl">Google Score</div></div></div>
+  <div class="shield"><div class="shield-t">🛡️ Rejection Shield — Issues Found</div><div id="shieldItems"></div></div>
+  <div class="divider"></div>
+  <div class="unlock">
+    <div class="unlock-t">Unlock Pro Blueprint</div>
+    <div class="unlock-s">Get everything: Capacitor wrapper config, full ASO keyword strategy, store checklist, compliance kit, Data Safety declaration, ARR growth projection, screenshot storyboard, and your complete 4-week launch map.</div>
+    <button class="btn-ul" onclick="window.open('https://buy.stripe.com/3cIcMYbN98PtOO87DsaVa02','_blank')">🔓 Unlock Pro Blueprint — $49</button>
+  </div>
+  <div class="cl-preview">
+    <div class="cl-t">Checklist Preview — Basic Access $8.99</div>
+    <div class="cl-i"><span class="cl-n">1</span>Confirm your app's value proposition in one sentence</div>
+    <div class="cl-i"><span class="cl-n">2</span>Create or verify your Privacy Policy URL — required for all stores</div>
+    <div class="cl-i"><span class="cl-n">3</span>Set support email and support URL for your listing</div>
+    <div class="cl-i"><span class="cl-n">4</span>Confirm shipping path: Web / PWA / Capacitor / Native</div>
+    <div class="cl-i"><span class="cl-n">5</span>Prepare store metadata — title, subtitle, description, keywords</div>
+    <div class="cl-i"><span class="cl-n">6</span>Prepare screenshots — minimum 3 per device size</div>
+    <div class="cl-i"><span class="cl-n">7</span>Declare Data Safety / Privacy Nutrition Label correctly</div>
+    <div class="cl-i"><span class="cl-n">8</span>Set up test credentials if login required</div>
+    <div class="cl-i"><span class="cl-n">9</span>Verify IAP setup if selling digital goods on iOS</div>
+    <div class="cl-i"><span class="cl-n">10</span>Review content rating and age declaration</div>
+    <div style="margin-top:12px"><button class="btn-ul gray" onclick="window.open('https://buy.stripe.com/dRm7sEO4rOiXO084rgaVa06','_blank')">Start LaunchScore — $8.99</button></div>
+  </div>
+  <div style="text-align:center;margin-top:16px"><button onclick="location.reload()" style="background:none;border:1px solid var(--border);color:var(--muted);border-radius:9px;padding:8px 16px;font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer">Start Over</button></div>
+</div>
+</div>
+
+<script>
+const BACKEND='https://launch-pad-backend-0ckq.onrender.com';
+const W=['14.28%','28.56%','42.84%','57.12%','71.4%','85.68%','100%'];
+const BN={lovable:'✨ Lovable (React) — excellent for Capacitor wrapping. iOS/Android config pre-optimized.',bubble:'🎈 Bubble needs special iframe wrapper config. Kit includes Bubble-specific store path guidance.',flutterflow:'🎯 FlutterFlow generates native code — best store compatibility of all no-code builders.',adalo:'📱 Adalo has one-click publishing with built-in compliance. Kit covers Adalo submission flow.',glide:'⚡ Glide publishes as PWA by default. Kit includes the Glide-to-store wrapper path.',webflow:'🌐 Webflow exports clean code. Kit covers PWA and Capacitor wrapper path.',framer:'🎨 Framer works well as PWA. Kit covers Framer-to-Capacitor path for native stores.',wordpress:'📰 WordPress needs performance optimization. Kit includes PWA plugin and wrapper guide.',wix:'🔷 Wix may have iframe restrictions. Kit includes tested workarounds for store approval.',softr:'🟣 Softr runs on Airtable. Kit covers the PWA path and submission considerations.',react:'⚛️ React/Next.js ideal for Capacitor. Full iOS/Android config in your Pro Blueprint.',vue:'💚 Vue/Nuxt works great with Capacitor. Kit includes Vue router config for native wrapping.',replit:'🔄 Replit/Bolt apps vary in structure. Kit analyzes your URL and provides the right path.',cursor:'🤖 AI-built apps often use React/Next.js. Kit identifies your stack and provides optimal path.',flutter:'🦋 Flutter generates native code — no wrapper needed. Kit covers Flutter store submission.',custom:'🔧 Custom code = full flexibility. Kit covers all compliance paths for any tech stack.'};
+const S={role:'',experience:'',timeline:'',budget:'',goal:'',hasLanding:false,hasAudience:false,needsExports:false,needsGuidance:false,appName:'',tagline:'',appUrl:'',category:'',description:'',audience:'',competitors:'',builder:'',deploy:'',features:[],unfinished:'no',unfinishedList:'',monetization:'',payProcessor:'',pricing:'',sellsDigital:false,sellsPhysical:false,privacyUrl:'',supportEmail:'',supportUrl:'',marketingUrl:'',loginReq:false,testEmail:'',testPass:'',testNotes:'',contentUGC:false,kidsTarget:false,contentAnonymous:false,contentMature:false,dataEmail:false,dataName:false,dataPhone:false,dataLocation:false,dataPayment:false,dataHealth:false,dataUsage:false,dataCrash:false,dataPhotos:false,dataContacts:false,sdkFirebase:false,sdkFacebook:false,sdkMixpanel:false,sdkIntercom:false,sdkSentry:false,sdkOpenAI:false,dataRetention:'',gdpr:'',keywords:'',compApps:'',usp:'',screenshotStyle:'',betaTested:'',marketingPlan:'',hasIcon:false,hasScreenshots:false,hasFeatureGraphic:false,hasPreviewVideo:false,email:'',cur:1};
+
+function goTo(n){sync();document.getElementById('step'+S.cur).classList.remove('active');document.getElementById('results').classList.remove('on');S.cur=n;document.getElementById('step'+n).classList.add('active');document.getElementById('pf').style.width=W[n-1];for(let i=1;i<=7;i++){const b=document.getElementById('sn'+i);b.className='sn-btn'+(i===n?' active':(i<n?' done':''));}window.scrollTo(0,0);v(n);}
+function pick(f,el){el.parentElement.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));el.classList.add('sel');S[f]=el.dataset.v;sc();v(S.cur);}
+function tog(el,f){el.classList.toggle('on');const cb=el.querySelector('input');cb.checked=!cb.checked;S[f]=cb.checked;sc();v(S.cur);}
+function togF(el,feat){el.classList.toggle('on');const cb=el.querySelector('input');cb.checked=!cb.checked;cb.checked?S.features.push(feat):S.features=S.features.filter(x=>x!==feat);sc();}
+function bNote(b){const el=document.getElementById('bNoteEl');el.textContent=BN[b]||'';el.classList.toggle('show',!!BN[b]);v(3);}
+function monCheck(){const m=S.monetization;document.getElementById('iapWarn').classList.toggle('show',m==='subscription'||m==='paid'||m==='freemium');v(4);}
+function chkUrl(){const val=(document.getElementById('appUrl')||{}).value||'';const el=document.getElementById('urlSt');if(!val){el.textContent='';return;}if(val.match(/^https?:\/\/.+\..+/)&&!val.includes('localhost')){el.textContent='✓ Valid URL';el.className='us us-ok';}else{el.textContent='Must start with https:// and not be localhost';el.className='us us-err';}}
+function sync(){const g=id=>((document.getElementById(id)||{}).value||'').trim();S.appName=g('appName');S.tagline=g('tagline');S.appUrl=g('appUrl');S.category=g('category');S.description=g('description');S.audience=g('audience');S.competitors=g('competitors');S.timeline=g('timeline');S.budget=g('budget');S.goal=g('goal');S.experience=g('experience');S.unfinished=g('unfinished');S.unfinishedList=g('unfinishedList');S.payProcessor=g('payProcessor');S.pricing=g('pricing');S.privacyUrl=g('privacyUrl');S.supportEmail=g('supportEmail');S.supportUrl=g('supportUrl');S.marketingUrl=g('marketingUrl');S.testEmail=g('testEmail');S.testPass=g('testPass');S.testNotes=g('testNotes');S.dataRetention=g('dataRetention');S.gdpr=g('gdpr');S.keywords=g('keywords');S.compApps=g('compApps');S.usp=g('usp');S.screenshotStyle=g('screenshotStyle');S.betaTested=g('betaTested');S.marketingPlan=g('marketingPlan');S.email=g('userEmail');const nc=document.getElementById('nc');if(nc)nc.textContent=S.appName.length;const dc=document.getElementById('dc');if(dc)dc.textContent=S.description.length;}
+function sc(){sync();let s=0,ap=70,go=70;if(S.role)s+=5;if(S.timeline)s+=4;if(S.appName)s+=8;if(S.appUrl)s+=7;if(S.description&&S.description.length>100)s+=10;if(S.category)s+=4;if(S.builder)s+=4;if(S.deploy)s+=4;if(S.monetization)s+=4;if(S.privacyUrl){s+=10;ap+=10;go+=10;}if(S.supportEmail){s+=8;ap+=5;go+=5;}if(S.keywords)s+=5;if(S.usp)s+=4;if(S.hasIcon)s+=4;if(S.hasScreenshots)s+=4;if(S.hasLanding)s+=3;if(S.hasAudience)s+=2;s=Math.min(100,s);document.getElementById('snum').textContent=s;v(S.cur);}
+function v(n){sync();const btn=id=>document.getElementById(id);if(n===1&&btn('n1'))btn('n1').disabled=!(S.role&&S.timeline);if(n===2&&btn('n2'))btn('n2').disabled=!(S.appName&&S.appUrl&&S.description&&S.category);if(n===3&&btn('n3'))btn('n3').disabled=!(S.builder&&S.deploy);if(n===4&&btn('n4'))btn('n4').disabled=!S.monetization;if(n===7&&btn('submitBtn'))btn('submitBtn').disabled=!(S.email&&S.email.includes('@'));}
+async function submitForm(){sync();document.getElementById('loading').classList.add('on');try{const res=await fetch(BACKEND+'/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:S.role,experience:S.experience,timeline:S.timeline,budget:S.budget,goal:S.goal,hasLanding:S.hasLanding,hasAudience:S.hasAudience,needsExports:S.needsExports,needsGuidance:S.needsGuidance,appName:S.appName,tagline:S.tagline,appUrl:S.appUrl,category:S.category,description:S.description,targetAudience:S.audience,competitors:S.competitors,builder:S.builder,deploy:S.deploy,features:S.features,monetization:S.monetization,payProcessor:S.payProcessor,pricing:S.pricing,sellsDigital:S.sellsDigital,sellsPhysical:S.sellsPhysical,privacyPolicyUrl:S.privacyUrl,supportEmail:S.supportEmail,loginRequired:S.loginReq,testEmail:S.testEmail,testPassword:S.testPass,contentUGC:S.contentUGC,kidsTarget:S.kidsTarget,contentAnonymous:S.contentAnonymous,contentMature:S.contentMature,dataRetention:S.dataRetention,gdpr:S.gdpr,keywords:S.keywords,usp:S.usp,screenshotStyle:S.screenshotStyle,hasIcon:S.hasIcon,hasScreenshots:S.hasScreenshots,betaTested:S.betaTested,marketingPlan:S.marketingPlan,email:S.email})});const data=await res.json();document.getElementById('loading').classList.remove('on');showResults(data.success?data.preview:null);}catch(e){document.getElementById('loading').classList.remove('on');showResults(null);}}
+function showResults(preview){for(let i=1;i<=7;i++)document.getElementById('step'+i).classList.remove('active');document.getElementById('results').classList.add('on');document.getElementById('pf').style.width='100%';const ls=preview?preview.launchScore:parseInt(document.getElementById('snum').textContent)||0;const ap=preview?preview.appleScore:70;const go=preview?preview.googleScore:70;const risks=preview?preview.risks:[];document.getElementById('rScore').textContent=ls;document.getElementById('rApple').textContent=ap;document.getElementById('rGoogle').textContent=go;document.getElementById('snum').textContent=ls;const rd=ls>=80?'🟢 Launch Ready':(ls>=60?'🟡 Almost Ready — Fix Key Items':'🔴 Needs Work Before Submission');document.getElementById('rReadiness').textContent=rd;const shield=document.getElementById('shieldItems');shield.innerHTML='';const rList=[];if(!S.privacyUrl)rList.push({t:'hi',m:'Missing privacy policy URL — both Apple and Google reject without it'});if(!S.supportEmail)rList.push({t:'md',m:'Missing support email — required for App Store listing'});if(S.loginReq&&!S.testEmail)rList.push({t:'hi',m:'App requires login but no test credentials — reviewers cannot access your app'});if((S.monetization==='subscription'||S.monetization==='paid')&&(S.deploy==='app_store'||S.deploy==='both_stores'))rList.push({t:'hi',m:'Subscription / paid app on iOS requires Apple IAP — Stripe alone causes rejection'});if(S.contentUGC)rList.push({t:'md',m:'User-generated content requires report/block/moderation tools — Apple 4.1 guideline'});if(S.kidsTarget)rList.push({t:'hi',m:"Kids category apps cannot use third-party analytics or ad SDKs"});if(S.unfinished==='yes')rList.push({t:'md',m:'Unfinished features detected — hide or complete before store submission'});if(!S.description||S.description.length<100)rList.push({t:'lo',m:'Weak description = weaker ASO ranking, screenshots, and conversion'});if(!S.hasIcon)rList.push({t:'md',m:'App icon not ready — 1024×1024 PNG required for submission'});if(!S.hasScreenshots)rList.push({t:'md',m:'Screenshots not ready — minimum 3 required per device size'});if(risks&&risks.length>0)risks.forEach(r=>rList.push({t:'md',m:r}));if(rList.length===0){shield.innerHTML='<div class="risk lo">✓ No major rejection risks detected. Your Pro Blueprint includes the complete final review checklist.</div>';}else{rList.forEach(r=>shield.innerHTML+=`<div class="risk ${r.t}">${r.m}</div>`);}window.scrollTo(0,0);}
+sc();
+</script>
+</body>
+</html>
